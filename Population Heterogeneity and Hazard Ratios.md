@@ -159,6 +159,6 @@ We have shown that marginal HRs are dependent on population heterogeneity, even 
 
 #### References
 
-- Hernán (2010). [The Hazards of Hazard Ratios](https://pmc.ncbi.nlm.nih.gov/articles/PMC3653612/?utm_source=chatgpt.com). *Epidemiology*. Addresses the selection mechanism underlying your investigation.
+- Hernán (2010). [The Hazards of Hazard Ratios](https://pmc.ncbi.nlm.nih.gov/articles/PMC3653612/?utm_source=chatgpt.com). *Epidemiology*.
 
-- Crowther, Royston and Clements (2023). [A flexible parametric accelerated failure time model](https://academic.oup.com/biostatistics/article/24/3/811/6593847?utm_source=chatgpt.com). *Biostatistics*. Explicitly discusses the collapsibility of AFT models.
+- Crowther, Royston and Clements (2023). [A flexible parametric accelerated failure time model](https://academic.oup.com/biostatistics/article/24/3/811/6593847?utm_source=chatgpt.com). *Biostatistics*.

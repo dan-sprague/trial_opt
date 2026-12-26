@@ -1,4 +1,6 @@
-## Arm-Dependent Mortality Selection in Randomized Clinical Trials of Heterogeneous Diseases
+## Arm-Dependent Mortality Selection and Hazard Ratios in Randomized Clinical Trials of Heterogeneous Diseases
+
+*Summary: In diseases with heterogenous progression rates, the distribution of fast and slow progressors changes over time. Drugs that increase survival interact with this mortality selection to inflate hazard ratios. Here, I show that measuring survival time benefit directly in an AFT model is invariant to heterogeneity.*
 
 In the simplest case of a clinical trial, eligible patients are randomized into a placebo and active arm. Each patient then has their survival measured from enrollment, or are censored, and this data is used to fit a survival distribution for each arm. Clinicians can then test if the expected survival between the arms differs, and often report hazard ratio ("HR") as a measure of drug's efficacy.
 
@@ -11,7 +13,7 @@ Heterogeneity is variation in the underlying processes governing disease progres
 $$
 h(t|z) = e^{a+bt+cz}
 $$
-Visualizing Eq. 2 below shows each case. Taking $c=0$ in Eq. 2 to be equal to Eq. 1, we can see that all patients follow the same hazard function with variance in their actual time of death (a disease with high variance would have a shallow slope on the hazard function). For $c \in {0.5,1.0,2.0}$ we see that patients at different frailties form unique survival distributions. 
+Visualizing Eq. 2 below shows each case. Taking $c=0$ in Eq. 2 to be equal to Eq. 1, we can see that all patients follow the same hazard function with variance in their actual time of death. For $c \in {0.5,1.0,2.0}$ we see that patients at different frailties form unique survival distributions. 
 
 ![survival_curves](/Users/dansprague/Documents/repos/trial_opt/survival_curves.png)
 
@@ -25,7 +27,7 @@ Eq. 3 implies that it is typically difficult or impossible to identify a heterog
 
 1. Fatal disease with exponentially increasing hazard (Gompertz)
 2. Fixed latent frailty $Z \sim N(0,1)$, with effect size $c\geq 0$.
-3. Randomization ensures identical baseline frailty distributions.
+3. Randomization ensures identical baseline frailty distributions in expectation. 
 4. Treatment immediately multiples survival time by $\beta > 1$, regardless of frailty.
 5. No competing risks or censoring.
 
@@ -57,13 +59,12 @@ $$
 
 Fig 2. Marginal survival probability distributions from homogenous $c=0$ to highly heterogenous populations $c=2$.
 
-What is essential to take away from this plot is that relatively small amounts of heterogeneity do not cause substantial divergence from the homogenous (lightest blue) population. However, when heterogeneity is large, the resulting survival distribution and particularly its median and expectation can no longer be considered approximately equal.  
+What is essential to take away from this plot is that relatively small amounts of heterogeneity do not cause substantial divergence from the homogenous (lightest blue) population. However, when heterogeneity is large, the resulting survival distribution differs substantially in shape and tail behavior.
 
 #### Survival Benefit via Accelerated Failure Time Models (AFT)
 
-Rather than assuming proportional hazards between arms in a trial, an increasingly common method is to estimate treatment effect on the scale actually be measured in the clinical, i.e. time.  We simple state that at any time in the placebo arm $T_0$, the time at which an equiavlent portion of people will be alive in the active arm is $T_1 = \beta T_0$.
+Rather than assuming proportional hazards between arms in a trial, an increasingly common method is to estimate treatment effect on the scale actually be measured in the clinical, i.e. time.  We assume that treatment multiplies survival time by a constant factor \(\beta\), independent of patient frailty. Using $T_1 = \beta T_0$:
 
-Using this, we can derive conditional survival and hazard
 $$
 S_1(t|z) = S_0\left({t}/{\beta}|z\right)
 $$
@@ -119,7 +120,7 @@ $$
 h_{\mathrm{pop},0}(t)
 =E[h_0(t\mid Z)\mid T_0>t]
 $$
-to derive an expression proving that as heterogeneity $c$ increases, the marginal hazard ratio $\text{HR}_{\text{marg}}$ increases.
+to derive an expression showing that differential mortality selection increases the marginal hazard ratio relative to the conditional hazard ratio.
 $$
 \mathrm{HR}_{\mathrm{marg}}(t)
 =
@@ -150,4 +151,14 @@ Table 1. Illustrative example of how increasing heterogeneity inflates estimates
 
 #### Discussion
 
-We have derived AFTs for heterogenous diseases and shown that HRs are not an optimal readout of efficacy in such cases because the population pool is changing over time. This advocates for measuring survival time increase directly, which is invariant under increasing heterogeneity. 
+We have shown that marginal HRs are dependent on population heterogeneity, even when the underlying treatment effect is identical, because the composition of the surviving population differs between arms over time. This advocates for measuring survival time increase directly, which, under our AFT assumption, is invariant to population heterogeneity.
+
+#### Code
+
+[Available on my github](https://github.com/dan-sprague/trial_opt)
+
+#### References
+
+- Hernán (2010). [The Hazards of Hazard Ratios](https://pmc.ncbi.nlm.nih.gov/articles/PMC3653612/?utm_source=chatgpt.com). *Epidemiology*. Addresses the selection mechanism underlying your investigation.
+
+- Crowther, Royston and Clements (2023). [A flexible parametric accelerated failure time model](https://academic.oup.com/biostatistics/article/24/3/811/6593847?utm_source=chatgpt.com). *Biostatistics*. Explicitly discusses the collapsibility of AFT models.

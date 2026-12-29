@@ -172,6 +172,9 @@ end
 # Page background of fromfirstprinciples.dev, so figures blend into posts
 const PAPER = "#FDFBF7"
 
+# Every figure is saved here; mkpath creates the folder if it is missing
+const PLOTS = mkpath(joinpath(@__DIR__, "plots"))
+
 set_theme!(
     fontsize = 12,
     backgroundcolor = PAPER,
@@ -215,8 +218,8 @@ end
 Label(fig[2, 1:length(c_values)], "Time (days)")
 colgap!(fig.layout, 14)
 rowgap!(fig.layout, 4)
-save(joinpath(@__DIR__, "survival_curves.png"), fig, px_per_unit = 4)
-save(joinpath(@__DIR__, "survival_curves.svg"), fig)
+save(joinpath(PLOTS, "survival_curves.png"), fig, px_per_unit = 4)
+save(joinpath(PLOTS, "survival_curves.svg"), fig)
 fig
 
 
@@ -263,8 +266,8 @@ end
 Label(fig[2, 1:2], "Time (days)")
 colgap!(fig.layout, 14)
 rowgap!(fig.layout, 4)
-save(joinpath(@__DIR__, "total_variance.png"), fig, px_per_unit = 4)
-save(joinpath(@__DIR__, "total_variance.svg"), fig)
+save(joinpath(PLOTS, "total_variance.png"), fig, px_per_unit = 4)
+save(joinpath(PLOTS, "total_variance.svg"), fig)
 fig
 
 
@@ -309,8 +312,8 @@ end
 
 
 Legend(fig[1, 3], ax, "Frailty effect", framevisible = false)
-save(joinpath(@__DIR__, "population_survival.png"), fig, px_per_unit = 4)
-save(joinpath(@__DIR__, "population_survival.svg"), fig)
+save(joinpath(PLOTS, "population_survival.png"), fig, px_per_unit = 4)
+save(joinpath(PLOTS, "population_survival.svg"), fig)
 fig
 
 # ============================================================
@@ -394,8 +397,8 @@ Legend(fig[3, 1:length(c_values)],
        orientation = :horizontal, framevisible = false, padding = 0)
 colgap!(fig.layout, 14)
 rowgap!(fig.layout, 4)
-save(joinpath(@__DIR__, "treatment_survival.png"), fig, px_per_unit = 4)
-save(joinpath(@__DIR__, "treatment_survival.svg"), fig)
+save(joinpath(PLOTS, "treatment_survival.png"), fig, px_per_unit = 4)
+save(joinpath(PLOTS, "treatment_survival.svg"), fig)
 fig
 
 # ============================================================
@@ -456,8 +459,8 @@ axislegend(ax, "Frailty effect", position = :lt, nbanks = 2, framevisible = fals
 colgap!(fig.layout, 14)
 rowgap!(fig.layout, 4)
 rowgap!(fig.layout, 3, 16)
-save(joinpath(@__DIR__, "survivor_frailty.png"), fig, px_per_unit = 4)
-save(joinpath(@__DIR__, "survivor_frailty.svg"), fig)
+save(joinpath(PLOTS, "survivor_frailty.png"), fig, px_per_unit = 4)
+save(joinpath(PLOTS, "survivor_frailty.svg"), fig)
 fig
 
 # ============================================================
@@ -501,8 +504,8 @@ end
 Label(fig[2, 1:length(c_values)], "Time (days)")
 colgap!(fig.layout, 14)
 rowgap!(fig.layout, 4)
-save(joinpath(@__DIR__, "hazard_ratios.png"), fig, px_per_unit = 4)
-save(joinpath(@__DIR__, "hazard_ratios.svg"), fig)
+save(joinpath(PLOTS, "hazard_ratios.png"), fig, px_per_unit = 4)
+save(joinpath(PLOTS, "hazard_ratios.svg"), fig)
 fig
 
 # Hazard ratios at day 80, as a markdown table

@@ -40,7 +40,7 @@ function simpson(f, lo, hi, n)
     Δ = (hi - lo) / n
     x(i) = lo + i * Δ
 
-    acc = 0.0
+    acc = zero(f(lo))
 
     for i in 0:2:n-2
         acc += Δ/3 * (
@@ -216,6 +216,55 @@ Label(fig[2, 1:length(c_values)], "Time (days)")
 colgap!(fig.layout, 14)
 rowgap!(fig.layout, 4)
 save(joinpath(@__DIR__, "survival_curves.png"), fig, px_per_unit = 4)
+save(joinpath(@__DIR__, "survival_curves.svg"), fig)
+fig
+
+
+# ============================================================
+# Plot: law of total variance
+# ============================================================
+
+# Mean and variance of survival time (days) for a patient with frailty z
+mean_T(z,c) = simpson(t -> S0(t*u"d",z,a,b,c), 0.0, 400.0, 800)
+var_T(z,c) = simpson(t -> 2t * S0(t*u"d",z,a,b,c), 0.0, 400.0, 800) - mean_T(z,c)^2
+
+fig = Figure(size = (360, 215))
+
+for (k, c) in enumerate([0.0, 1.0])
+    ax = Axis(fig[1, k],
+              title = "c = $c",
+              xticks = 0:40:80,
+              xgridvisible = false, ygridvisible = false,
+              yticks = (0:4, [L"\mathrm{Var}(E[T \mid Z])", L"E[\mathrm{Var}(T \mid Z)]",
+                             L"z = 1", L"z = 0", L"z = -1"]),
+              yticksvisible = false,
+              leftspinevisible = false,
+              limits = (0, 100, -0.6, 4.8))
+
+    # density of T for each frailty, with its mean ± 1 SD
+    for (row, z) in zip(2:4, [1.0, 0.0, -1.0])
+        density = [ustrip(u"d^-1", h0(t,z,a,b,c) * S0(t,z,a,b,c)) for t in times]
+        band!(ax, ustrip.(u"d", times), row, row .+ 15density, color = ("#5a8fc4", 0.35))
+        errorbars!(ax, [mean_T(z,c)], [row], [sqrt(var_T(z,c))], direction = :x,
+                   color = "#0c2f5e", linewidth = 2, whiskerwidth = 7)
+        scatter!(ax, [mean_T(z,c)], [row], color = "#a3440b", markersize = 9)
+    end
+
+    # the two terms, over the whole population
+    μ = simpson(z -> mean_T(z,c) * ϕ(z), -6.0, 6.0, 128)
+    between = simpson(z -> (mean_T(z,c) - μ)^2 * ϕ(z), -6.0, 6.0, 128)
+    within = simpson(z -> var_T(z,c) * ϕ(z), -6.0, 6.0, 128)
+    errorbars!(ax, [μ, μ], [0, 1], [sqrt(between), sqrt(within)], direction = :x,
+               color = ["#a3440b", "#0c2f5e"], linewidth = 2, whiskerwidth = 7)
+
+    k > 1 && hideydecorations!(ax)
+end
+
+Label(fig[2, 1:2], "Time (days)")
+colgap!(fig.layout, 14)
+rowgap!(fig.layout, 4)
+save(joinpath(@__DIR__, "total_variance.png"), fig, px_per_unit = 4)
+save(joinpath(@__DIR__, "total_variance.svg"), fig)
 fig
 
 
@@ -225,10 +274,12 @@ fig
 
 curve_params = [(c = c) for c in c_values]
 population_surv_curve = zeros(length(c_values),length(times))
+population_hazard_curve = zeros(length(c_values),length(times))
 
 for (i,c) in enumerate(curve_params)
     for (j,t) in enumerate(times)
         population_surv_curve[i,j] = population_S0(t,a,b,c)
+        population_hazard_curve[i,j] = ustrip(u"d^-1", hpop(t,a,b,c))
     end
 end
 
@@ -237,18 +288,29 @@ ax = Axis(fig[1, 1],
           xlabel = "Time (days)",
           ylabel = "Population survival",
           xticks = 0:50:100,
-          limits = (0, 120, 0, 1.02))
+          limits = (0, 100, 0, 1.02))
+ax_hazard = Axis(fig[1, 2],
+                 xlabel = "Time (days)",
+                 ylabel = "Population hazard (per day)",
+                 xticks = 0:50:100,
+                 yscale = log10,
+                 yminorticks = IntervalsBetween(9),
+                 yminorticksvisible = true,
+                 limits = (0, 100, 1e-2, 10))
 
 c_colors = cgrad(["#86b6ef", "#0c2f5e"], length(c_values), categorical = true)
 
 for (i, c) in enumerate(c_values)
     lines!(ax, ustrip.(u"d", times), population_surv_curve[i,:],
            label = "c = $c", color = c_colors[i], linewidth = 2)
+    lines!(ax_hazard, ustrip.(u"d", times), population_hazard_curve[i,:],
+           color = c_colors[i], linewidth = 2)
 end
 
 
-Legend(fig[1, 2], ax, "Frailty effect", framevisible = false)
+Legend(fig[1, 3], ax, "Frailty effect", framevisible = false)
 save(joinpath(@__DIR__, "population_survival.png"), fig, px_per_unit = 4)
+save(joinpath(@__DIR__, "population_survival.svg"), fig)
 fig
 
 # ============================================================
@@ -333,6 +395,7 @@ Legend(fig[3, 1:length(c_values)],
 colgap!(fig.layout, 14)
 rowgap!(fig.layout, 4)
 save(joinpath(@__DIR__, "treatment_survival.png"), fig, px_per_unit = 4)
+save(joinpath(@__DIR__, "treatment_survival.svg"), fig)
 fig
 
 # ============================================================
@@ -350,7 +413,7 @@ for (i,c) in enumerate(c_values)
     end
 end
 
-fig = Figure(size = (700, 275))
+fig = Figure(size = (700, 475))
 
 for (i, c) in enumerate(c_values)
     local ax = Axis(fig[1, i],
@@ -375,9 +438,26 @@ Legend(fig[3, 1:length(c_values)],
         for cs in (placebo_colors, treatment_colors)],
        ["Placebo", "Treatment (β = $β)"],
        orientation = :horizontal, framevisible = false, padding = 0)
+
+ax = Axis(fig[4, 1:length(c_values)],
+          xlabel = "Time (days)",
+          ylabel = "Difference in mean frailty\n(treatment − placebo)",
+          xticks = 0:20:100,
+          limits = (0, 100, -0.1, 2))
+
+difference_colors = cgrad(["#bdbdbd", "#1a1a1a"], length(c_values), categorical = true)
+
+for (i, c) in enumerate(c_values)
+    lines!(ax, days, c * (treatment_curves[i,:] - placebo_curves[i,:]),
+           label = "c = $c", color = difference_colors[i], linewidth = 3)
+end
+
+axislegend(ax, "Frailty effect", position = :lt, nbanks = 2, framevisible = false)
 colgap!(fig.layout, 14)
 rowgap!(fig.layout, 4)
+rowgap!(fig.layout, 3, 16)
 save(joinpath(@__DIR__, "survivor_frailty.png"), fig, px_per_unit = 4)
+save(joinpath(@__DIR__, "survivor_frailty.svg"), fig)
 fig
 
 # ============================================================
@@ -422,6 +502,7 @@ Label(fig[2, 1:length(c_values)], "Time (days)")
 colgap!(fig.layout, 14)
 rowgap!(fig.layout, 4)
 save(joinpath(@__DIR__, "hazard_ratios.png"), fig, px_per_unit = 4)
+save(joinpath(@__DIR__, "hazard_ratios.svg"), fig)
 fig
 
 # Hazard ratios at day 80, as a markdown table
